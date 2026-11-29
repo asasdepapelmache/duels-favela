@@ -352,14 +352,12 @@ public class DuelManager implements Loadable {
             }
 
             // Revalidate (favela fork): both owners must still own their party, and no member joined or left since the request.
-            if (!senderParty.isOwner(sender) || !targetParty.isOwner(target)) {
-                lang.sendMessage(Arrays.asList(sender, target), "DUEL.party-start-failure.owner-changed");
-                return false;
-            }
+            final PartyHostPolicy.Revalidation revalidation = PartyHostPolicy.revalidate(
+                side(sender, senderParty, settings.getSenderTeam()), side(target, targetParty, settings.getTargetTeam()));
 
-            if (!PartyHostPolicy.isSameTeam(settings.getSenderTeam(), memberIds(senderParty))
-                || !PartyHostPolicy.isSameTeam(settings.getTargetTeam(), memberIds(targetParty))) {
-                lang.sendMessage(Arrays.asList(sender, target), "DUEL.party-start-failure.team-changed");
+            if (revalidation != PartyHostPolicy.Revalidation.OK) {
+                final String key = revalidation == PartyHostPolicy.Revalidation.OWNER_CHANGED ? "owner-changed" : "team-changed";
+                lang.sendMessage(Arrays.asList(sender, target), "DUEL.party-start-failure." + key);
                 return false;
             }
 
@@ -372,14 +370,15 @@ public class DuelManager implements Loadable {
         }
     }
     
-    private static List<UUID> memberIds(final Party party) {
-        final List<UUID> ids = new ArrayList<>();
+    private static PartyHostPolicy.Side side(final Player requester, final Party party, final Set<UUID> snapshot) {
+        final List<UUID> members = new ArrayList<>();
 
         for (final PartyMember member : party.getMembers()) {
-            ids.add(member.getUuid());
+            members.add(member.getUuid());
         }
 
-        return ids;
+        final PartyMember owner = party.getOwner();
+        return new PartyHostPolicy.Side(requester.getUniqueId(), owner != null ? owner.getUuid() : null, snapshot, members);
     }
 
     private void denyPartyHost(final Player host, final Collection<Player> players, final int firstSize, final int secondSize) {
