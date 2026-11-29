@@ -41,3 +41,9 @@ Invited players always play for free.
 - Match start: `duel/DuelManager.java#startMatch` (both overloads).
 
 See `docs/phase-0-diagnostics.md` for the full map and the list of match entry points.
+
+## Product decisions
+
+- Teams of 1 are a normal 1v1 (free). Hosting is paid only when a team has 2+ players.
+- `party.max-size` stays 10 and uneven teams stay allowed.
+- The upstream `ValidatorManager` registration bug (R6) is intentionally left unfixed.

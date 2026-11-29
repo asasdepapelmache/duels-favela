@@ -118,3 +118,11 @@ The public API (`duels-api`) exposes no way to start a match or a party duel.
   so parties are currently op-only unless granted. `duels.queue` and `duels.party.toggle` are also undeclared.
 - **R8 — 1-member parties.** A party of 1 against a party of 1 is technically a "party duel" (`PartyDuelMatch`).
   Phase 3 must decide whether it is denied or needs a permission.
+
+## Owner decisions (after Phase 0 review)
+
+1. Phase 1 may download/upgrade build tooling as needed (Gradle, shadow, Lombok, paper-api).
+2. R6 (validator registration bug): **leave as is**.
+3. R8: a 1-member party vs a 1-member party is a normal 1v1. Payment applies only to teams of 2+ players.
+4. R4: keep `party.max-size: 10` and allow uneven teams (no extra size restriction beyond the config).
+   How sizes above 4 or uneven teams map to `duels.party.host.*` is still open for Phase 3.
