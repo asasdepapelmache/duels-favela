@@ -49,3 +49,9 @@ See `docs/phase-0-diagnostics.md` for the full map and the list of match entry p
 - Teams of 1 are a normal 1v1 (free). Hosting is paid only when a team has 2+ players.
 - `party.max-size` stays 10 and uneven teams stay allowed.
 - The upstream `ValidatorManager` registration bug (R6) is intentionally left unfixed.
+- Host = the duel request sender. At match start they must still own their party, and need the host tier
+  for the **largest final team**: 2 → `host.2v2`, 3 → `host.3v3`, 4 → `host.4v4`, 5+ → `host.large`.
+  Higher tiers include lower ones (checked in code, see `party/PartyHostPolicy`).
+- Any owner change or member join/leave between request and start denies the match (send a new request).
+- The gate lives in `DuelManager.startMatch` and runs before arena reservation, money, inventory, teleport and countdown.
+  `PartyMatchPreStartEvent` (cancelable, duels-api) fires after the built-in gate, still before any side effect.

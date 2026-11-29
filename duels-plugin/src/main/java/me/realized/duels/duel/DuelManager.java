@@ -11,6 +11,7 @@ import java.util.UUID;
 import me.realized.duels.DuelsPlugin;
 import me.realized.duels.api.event.match.MatchEndEvent.Reason;
 import me.realized.duels.api.event.match.MatchStartEvent;
+import me.realized.duels.api.event.match.PartyMatchPreStartEvent;
 import me.realized.duels.arena.ArenaImpl;
 import me.realized.duels.arena.ArenaManagerImpl;
 import me.realized.duels.config.Config;
@@ -24,6 +25,8 @@ import me.realized.duels.inventories.InventoryManager;
 import me.realized.duels.kit.KitImpl;
 import me.realized.duels.match.DuelMatch;
 import me.realized.duels.party.Party;
+import me.realized.duels.party.PartyHostPolicy;
+import me.realized.duels.party.PartyMember;
 import me.realized.duels.party.PartyManagerImpl;
 import me.realized.duels.player.PlayerInfo;
 import me.realized.duels.player.PlayerInfoManager;
@@ -259,11 +262,23 @@ public class DuelManager implements Loadable {
     }
 
     public boolean startMatch(final Collection<Player> first, final Collection<Player> second, final Settings settings, final Map<UUID, List<ItemStack>> items, final Queue source) {
+        // No host known: a party duel started this way is denied by the gate below.
+        return startMatch(null, first, second, settings, items, source);
+    }
+
+    private boolean startMatch(final Player host, final Collection<Player> first, final Collection<Player> second, final Settings settings, final Map<UUID, List<ItemStack>> items, final Queue source) {
         final Collection<Player> players = new ArrayList<>(first.size() + second.size());
         players.addAll(first);
         players.addAll(second);
 
         if (!ValidatorUtil.validate(plugin.getValidatorManager().getMatchValidators(), players, settings)) {
+            refundItems(players, items);
+            return false;
+        }
+
+        // Party host gate (favela fork), on the final teams. Must stay before any side effect.
+        if (settings.isPartyDuel() && (host == null || !PartyHostPolicy.canHost(host::hasPermission, first.size(), second.size()))) {
+            denyPartyHost(host, players, first.size(), second.size());
             refundItems(players, items);
             return false;
         }
@@ -281,6 +296,17 @@ public class DuelManager implements Loadable {
             lang.sendMessage(players, "DUEL.start-failure.arena-not-applicable", "kit", kit.getName(), "arena", arena.getName());
             refundItems(players, items);
             return false;
+        }
+
+        if (settings.isPartyDuel()) {
+            final PartyMatchPreStartEvent preStartEvent = new PartyMatchPreStartEvent(host, first, second, kit, arena);
+            Bukkit.getPluginManager().callEvent(preStartEvent);
+
+            if (preStartEvent.isCancelled()) {
+                lang.sendMessage(players, "DUEL.party-start-failure.cancelled");
+                refundItems(players, items);
+                return false;
+            }
         }
 
         final int bet = settings.getBet();
@@ -313,12 +339,24 @@ public class DuelManager implements Loadable {
         final Party targetParty = partyManager.get(target);
 
         if (senderParty != null && targetParty != null) {
-            if (!settings.getSenderParty().equals(senderParty) || !settings.getTargetParty().equals(targetParty)) {
+            if (!senderParty.equals(settings.getSenderParty()) || !targetParty.equals(settings.getTargetParty())) {
                 lang.sendMessage(Arrays.asList(sender, target), "DUEL.party-start-failure.party-changed");
                 return false;
             }
 
-            return startMatch(settings.getSenderParty().getOnlineMembers(), settings.getTargetParty().getOnlineMembers(), settings, items, source);
+            // Revalidate (favela fork): both owners must still own their party, and no member joined or left since the request.
+            if (!senderParty.isOwner(sender) || !targetParty.isOwner(target)) {
+                lang.sendMessage(Arrays.asList(sender, target), "DUEL.party-start-failure.owner-changed");
+                return false;
+            }
+
+            if (!PartyHostPolicy.isSameTeam(settings.getSenderTeam(), memberIds(senderParty))
+                || !PartyHostPolicy.isSameTeam(settings.getTargetTeam(), memberIds(targetParty))) {
+                lang.sendMessage(Arrays.asList(sender, target), "DUEL.party-start-failure.team-changed");
+                return false;
+            }
+
+            return startMatch(sender, senderParty.getOnlineMembers(), targetParty.getOnlineMembers(), settings, items, source);
         } else if (senderParty != null || targetParty != null) {
             lang.sendMessage(Arrays.asList(sender, target), "DUEL.party-start-failure.party-changed");
             return false;
@@ -327,6 +365,29 @@ public class DuelManager implements Loadable {
         }
     }
     
+    private static List<UUID> memberIds(final Party party) {
+        final List<UUID> ids = new ArrayList<>();
+
+        for (final PartyMember member : party.getMembers()) {
+            ids.add(member.getUuid());
+        }
+
+        return ids;
+    }
+
+    private void denyPartyHost(final Player host, final Collection<Player> players, final int firstSize, final int secondSize) {
+        final String permission = PartyHostPolicy.requiredPermission(firstSize, secondSize);
+        final String size = firstSize + "v" + secondSize;
+
+        if (host != null) {
+            lang.sendMessage(host, "DUEL.party-start-failure.host-no-permission", "size", size, "permission", permission);
+        }
+
+        final List<Player> others = new ArrayList<>(players);
+        others.remove(host);
+        lang.sendMessage(others, "DUEL.party-start-failure.host-not-allowed", "name", host != null ? host.getName() : "?", "size", size);
+    }
+
     private void addPlayers(final Collection<Player> players, final DuelMatch match, final ArenaImpl arena, final KitImpl kit, final Location location) {
         for (final Player player : players) {
             if (match.getSource() == null) {

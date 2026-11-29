@@ -1,5 +1,5 @@
 # DO NOT EDIT THIS VALUE!
-config-version: 12
+config-version: 13
 
 # Define placeholders usable in any message below.
 # Example: Adding 'PREFIX: "[Cool]"' below and then putting '{PREFIX}' in a message will display '[Cool]' when the message is sent in game.
@@ -470,6 +470,12 @@ DUEL:
     in-creative-mode: '{FAIL_PREFIX} One or more player is in creative mode!'
     is-not-same-size: '{PREFIX} &cParty sizes must match to do this.'
     is-not-all-online: '{FAIL_PREFIX} Members of all parties must be online!'
+    # Favela fork: party host gate. Set any of these to '' to disable it.
+    owner-changed: '{FAIL_PREFIX} A party owner changed after the request was sent. Send a new request.'
+    team-changed: '{FAIL_PREFIX} A party gained or lost members after the request was sent. Send a new request.'
+    host-no-permission: '{FAIL_PREFIX} You need &f%permission% &cto host a &f%size% &cparty duel.'
+    host-not-allowed: '{FAIL_PREFIX} &f%name% &ccannot host a &f%size% &cparty duel.'
+    cancelled: '{FAIL_PREFIX} This party duel was cancelled.'
   prevent:
     item-drop: '&cYou cannot drop items while in a duel.'
     command: '&cYou cannot use ''%command%'' while in a duel.'

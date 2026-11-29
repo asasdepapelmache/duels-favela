@@ -2,7 +2,9 @@ package me.realized.duels.setting;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.Setter;
 import me.realized.duels.DuelsPlugin;
@@ -42,6 +44,11 @@ public class Settings {
     private boolean ownInventory;
     @Getter
     private Map<UUID, CachedInfo> cache = new HashMap<>();
+    // Party members (all, including offline) when the request was sent. Null outside party requests.
+    @Getter
+    private Set<UUID> senderTeam;
+    @Getter
+    private Set<UUID> targetTeam;
 
     public Settings(final DuelsPlugin plugin, final Player player) {
         this.plugin = plugin;
@@ -133,6 +140,18 @@ public class Settings {
         return senderParty != null && targetParty != null;
     }
 
+    /**
+     * Records the current members of both parties, so match start can detect any team change since the request.
+     */
+    public void snapshotTeams() {
+        senderTeam = memberIds(senderParty);
+        targetTeam = memberIds(targetParty);
+    }
+
+    private static Set<UUID> memberIds(final Party party) {
+        return party != null ? party.getMembers().stream().map(member -> member.getUuid()).collect(Collectors.toSet()) : null;
+    }
+
     // Don't copy the gui since it won't be required to start a match
     public Settings lightCopy() {
         final Settings copy = new Settings(plugin);
@@ -145,6 +164,8 @@ public class Settings {
         copy.itemBetting = itemBetting;
         copy.ownInventory = ownInventory;
         copy.cache = new HashMap<>(cache);
+        copy.senderTeam = senderTeam;
+        copy.targetTeam = targetTeam;
         return copy;
     }
 }
