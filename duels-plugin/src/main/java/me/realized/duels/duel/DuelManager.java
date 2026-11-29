@@ -345,8 +345,10 @@ public class DuelManager implements Loadable {
         final Party senderParty = partyManager.get(sender);
         final Party targetParty = partyManager.get(target);
 
-        if (senderParty != null && targetParty != null) {
-            if (!senderParty.equals(settings.getSenderParty()) || !targetParty.equals(settings.getTargetParty())) {
+        // The request decides the mode (favela fork): a 1v1 request starts a 1v1 even if a player is in a party.
+        if (settings.isPartyDuel()) {
+            if (senderParty == null || targetParty == null
+                || !senderParty.equals(settings.getSenderParty()) || !targetParty.equals(settings.getTargetParty())) {
                 lang.sendMessage(Arrays.asList(sender, target), "DUEL.party-start-failure.party-changed");
                 return false;
             }
@@ -362,9 +364,6 @@ public class DuelManager implements Loadable {
             }
 
             return startMatch(sender, senderParty.getOnlineMembers(), targetParty.getOnlineMembers(), settings, items, source);
-        } else if (senderParty != null || targetParty != null) {
-            lang.sendMessage(Arrays.asList(sender, target), "DUEL.party-start-failure.party-changed");
-            return false;
         } else {
             return startMatch(Collections.singleton(sender), Collections.singleton(target), settings, items, source);
         }

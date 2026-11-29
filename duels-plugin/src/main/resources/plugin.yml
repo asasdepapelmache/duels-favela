@@ -43,7 +43,7 @@ permissions:
       duels.queue: true
       duels.party: true
       duels.party.list.others: true
-      duels.party.host.large: true
+      duels.party.host: true
   duels.default:
     children:
       duels.duel: true
@@ -70,18 +70,8 @@ permissions:
     default: true
   duels.party.list.others:
     default: op
-  # Premium host tiers, by the largest team at match start. Each tier includes the lower ones.
-  duels.party.host.large:
+  # Premium: host party duels of any size (2v2, 3v3, 4v4, uneven, up to party.max-size). Includes party creation.
+  duels.party.host:
     default: op
     children:
-      duels.party.host.4v4: true
-  duels.party.host.4v4:
-    default: op
-    children:
-      duels.party.host.3v3: true
-  duels.party.host.3v3:
-    default: op
-    children:
-      duels.party.host.2v2: true
-  duels.party.host.2v2:
-    default: op
+      duels.party.create: true

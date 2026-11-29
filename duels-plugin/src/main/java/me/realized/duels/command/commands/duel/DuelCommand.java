@@ -66,21 +66,24 @@ public class DuelCommand extends BaseCommand {
             return false;
         }
 
-        final Party party = partyManager.get(player);
+        final Player target = Bukkit.getPlayerExact(args[0]);
+        final boolean targetFound = target != null && player.canSee(target);
+        // Party duel only when both players are in a party (favela fork). Otherwise /duel is a normal 1v1.
+        final Party ownParty = partyManager.get(player);
+        final Party otherParty = targetFound ? partyManager.get(target) : null;
+        final Party party = ownParty != null && otherParty != null ? ownParty : null;
         final Collection<Player> players = party == null ? Collections.singleton(player) : party.getOnlineMembers();
  
         if (!ValidatorUtil.validate(validatorManager.getDuelSelfValidators(), player, party, players)) {
             return true;
         }
 
-        final Player target = Bukkit.getPlayerExact(args[0]);
-
-        if (target == null || !player.canSee(target)) {
+        if (!targetFound) {
             lang.sendMessage(sender, "ERROR.player.not-found", "name", args[0]);
             return true;
         }
 
-        final Party targetParty = partyManager.get(target);
+        final Party targetParty = party != null ? otherParty : null;
         final Collection<Player> targetPlayers = targetParty == null ? Collections.singleton(target) : targetParty.getOnlineMembers();
 
         if (!ValidatorUtil.validate(validatorManager.getDuelTargetValidators(), new Pair<>(player, target), targetParty, targetPlayers)) {

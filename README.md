@@ -18,15 +18,15 @@ A duel plugin for spigot. <a href="https://www.spigotmc.org/resources/duels.2017
 | `duels.party.join` | everyone | Accept invites; `leave`, `list`, `kick`, `transfer`, `disband`, `friendlyfire` (owner-only actions still check ownership). |
 | `duels.party.toggle` | everyone | `/party toggle` (stop receiving invites). |
 | `duels.party.list.others` | op | `/party list <player>`. |
-| `duels.party.host.2v2` | op | Host a party duel whose largest team has 2 players. |
-| `duels.party.host.3v3` | op | Same, up to 3. Includes `2v2`. |
-| `duels.party.host.4v4` | op | Same, up to 4. Includes `3v3` and `2v2`. |
-| `duels.party.host.large` | op | Same, 5 or more (up to `party.max-size`). Includes every lower tier. |
+| `duels.party.host` | op | Host party duels of any size (2v2, 3v3, 4v4, uneven, up to `party.max-size`). Includes `duels.party.create`. **The premium.** |
 | `duels.party` | op | Legacy umbrella: `create` + `join` + `toggle`. Do **not** give it to the default group, or everyone gets `create`. |
 
 The host is the player who sent the duel request, and they must still be the party owner when the match starts.
-The host tier is checked against the largest team at match start. A match where both teams have 1 player is a normal 1v1 and needs no host permission.
+A match where both teams have 1 player is a normal 1v1 and needs no host permission.
 Invited players only need `duels.party.join`.
+
+A duel is a party duel only when **both** players are in a party. If only one of them is, `/duel` is a normal 1v1.
+Arrows (not tridents) ignore party friendly fire, so players can shoot their teammates and themselves.
 
 ---
 

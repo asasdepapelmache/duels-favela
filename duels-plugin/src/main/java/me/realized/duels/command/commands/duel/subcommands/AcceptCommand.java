@@ -29,21 +29,26 @@ public class AcceptCommand extends BaseCommand {
     @Override
     protected void execute(final CommandSender sender, final String label, final String[] args) {
         final Player player = (Player) sender;
-        final Party party = partyManager.get(player);
+        final Player target = Bukkit.getPlayerExact(args[1]);
+        final boolean targetFound = target != null && player.canSee(target);
+        // Party checks only for a party request (favela fork): a 1v1 request stays a 1v1 even if a player is in a party.
+        final RequestImpl pending = targetFound ? requestManager.get(target, player) : null;
+        final Party ownParty = partyManager.get(player);
+        final Party otherParty = targetFound ? partyManager.get(target) : null;
+        final boolean partyDuel = pending != null ? pending.isPartyDuel() : ownParty != null && otherParty != null;
+        final Party party = partyDuel ? ownParty : null;
         final Collection<Player> players = party == null ? Collections.singleton(player) : party.getOnlineMembers();
 
         if (!ValidatorUtil.validate(validatorManager.getDuelAcceptSelfValidators(), player, party, players)) {
             return;
         }
 
-        final Player target = Bukkit.getPlayerExact(args[1]);
-
-        if (target == null || !player.canSee(target)) {
+        if (!targetFound) {
             lang.sendMessage(sender, "ERROR.player.not-found", "name", args[1]);
             return;
         }
 
-        final Party targetParty = partyManager.get(target);
+        final Party targetParty = partyDuel ? otherParty : null;
         final Collection<Player> targetPlayers = targetParty == null ? Collections.singleton(target) : targetParty.getOnlineMembers();
 
         if (!ValidatorUtil.validate(validatorManager.getDuelAcceptTargetValidators(), new Pair<>(player, target), targetParty, targetPlayers)) {
