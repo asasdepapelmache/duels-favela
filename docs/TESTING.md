@@ -10,6 +10,12 @@ Marque cada item com `[x]` e anote a versão do jar testado: `Duels-3.5.3-favela
 
 ## 0. Preparação
 
+### Antes de tudo (rollback)
+- [ ] Faça backup da pasta `plugins/Duels/` e do jar do Duels que está rodando hoje. Para voltar atrás: pare o
+      servidor, restaure os dois e inicie de novo.
+- [ ] Confira o SHA-256 do jar recebido (`sha256sum Duels-3.5.3-favela.5.jar` no Linux, ou
+      `Get-FileHash Duels-3.5.3-favela.5.jar` no PowerShell) com o valor informado junto do jar.
+
 ### Servidor
 - [ ] Servidor de teste **separado da produção**: Paper 1.20.4, Java 21, LuckPerms, Vault + um plugin de economia (opcional, só para o teste 7.3).
 - [ ] Copie `out/Duels-<versão>.jar` para `plugins/` e inicie o servidor.
@@ -70,6 +76,9 @@ renomeado) e anote a posição de todos, para conferir que nada mudou.
 | 1.4 | M1 usa `/party list`, `/party toggle` (2x) e `/party leave` | Todos funcionam. | [ ] |
 | 1.5 | M1 (membro, não dono) tenta `/party kick H` ou `/party transfer H` | Erro "não é o dono". | [ ] |
 | 1.6 | Membro **não dono** digita `/duel O` | Erro "não é o dono" (`ERROR.party.is-not-owner`). Nenhum pedido é enviado. | [ ] |
+| 1.7 | H faz `/party transfer M1` (M1 sem premium). M1 tenta `/party X` | M1 é o dono, mas recebe "sem permissão" (`duels.party.create`) e não convida ninguém. | [ ] |
+| 1.8 | M1 (dono sem premium, do 1.7) usa `/party kick`, `/party friendlyfire` e `/party disband` | Funcionam (são ações de dono, não premium). | [ ] |
+| 1.9 | Dono usa `/party friendlyfire` duas vezes | Liga e desliga o fogo amigo, com mensagem para a party. | [ ] |
 
 ---
 
@@ -86,6 +95,9 @@ Monte as duas parties com todos os membros online e sem premium (só H e O têm 
 | 2.4 | H premiumlarge | 5v5 (se houver contas) | Partida começa. | [ ] |
 | 2.5 | H premium4 | 2v2 | Partida começa (o nível maior inclui o menor). | [ ] |
 | 2.6 | Os dois em party de 1 (só o dono), **sem** permissão de host | 1v1 entre parties de 1 | Partida começa sem exigir permissão. | [ ] |
+| 2.7 | H premium2 envia 2v2. **O** tem **só** `duels.party.create` (nenhum `host.*`) e aceita | Partida começa: quem aceita não precisa de permissão de host. | [ ] |
+| 2.8 | Com `party.same-size-only: false` (+ `/duels reload`): H premium2 envia 3v2 (H com 3) | Negado com `duels.party.host.3v3` (vale o maior time). | [ ] |
+| 2.9 | Mesmo cenário do 2.8 com H premium3 | Partida 3v2 começa. Volte `same-size-only` para `true` depois. | [ ] |
 
 ---
 
@@ -112,6 +124,8 @@ Repita com **H premium2 em 2v2** (deve começar) e com **H premium2 em 3v3** (de
 | 4.3 | H premium3, 4v4 | Negado com `duels.party.host.4v4`. | [ ] |
 | 4.4 | H premium4, 5v5 | Negado com `duels.party.host.large`. | [ ] |
 | 4.5 | H premium4 enquanto LuckPerms perde a permissão entre o pedido e o aceite (`/lp user H parent set default`) | Negado no aceite. | [ ] |
+| 4.6 | Após `/party transfer M1` (M1 sem premium), M1 envia um **novo** 2v2 e O aceita | Negado: M1 recebe `host-no-permission`. Transferir a party não transfere o premium. | [ ] |
+| 4.7 | Customize `DUEL.party-start-failure.host-no-permission` no `lang.yml`, `/duels reload`, repita o 4.1 | Aparece o texto novo. Com o valor `''`, nenhuma mensagem aparece (e a partida continua negada). | [ ] |
 
 ---
 
@@ -186,6 +200,35 @@ Faça sem party nenhuma, com jogadores do grupo default:
 | 9.3 | Espectador: fica sem colisão durante a partida e volta ao normal ao sair. | [ ] |
 | 9.4 | Itens de kit marcados como inquebráveis continuam inquebráveis. | [ ] |
 | 9.5 | `/duels reload` sem erros. | [ ] |
+
+---
+
+## 10. A partida de party em si
+
+Faça com um 2v2 que começou normalmente (H premium2):
+
+| # | Conferir | OK |
+|---|---|---|
+| 10.1 | Contagem de início aparece para os 4 jogadores. Durante a contagem ninguém se move ou ataca (se as opções do `config.yml` estiverem ligadas). | [ ] |
+| 10.2 | Com fogo amigo **desligado**, um colega não causa dano no outro. Com fogo amigo **ligado** (`/party friendlyfire` antes da partida), causa. | [ ] |
+| 10.3 | Mensagens de morte aparecem quando alguém morre (`duel.send-death-messages: true`) e somem com `false` + `/duels reload`. | [ ] |
+| 10.4 | Quando um time inteiro morre, o outro vence. Vencedor anunciado, todos voltam para onde estavam, com o inventário original. | [ ] |
+| 10.5 | Um jogador desloga no meio da partida: a partida continua para os outros e termina normalmente. Nenhum erro no console. | [ ] |
+| 10.6 | Outro jogador usa `/spectate H` durante a partida: assiste e sai normalmente. | [ ] |
+| 10.7 | Depois do fim, a arena volta a ficar livre e outro duelo (1v1 ou party) pode usá-la. | [ ] |
+| 10.8 | As estatísticas e o ranking não dão nada exclusivo a quem é premium (nenhuma recompensa extra por hospedar). | [ ] |
+
+---
+
+## 11. Antes de colocar em produção
+
+| # | Conferir | OK |
+|---|---|---|
+| 11.1 | Nenhum grupo comum tem `duels.party` (a permissão antiga dá `create` a todo mundo): `/lp group default permission info` e o mesmo nos outros grupos não premium. | [ ] |
+| 11.2 | Os grupos premium têm `duels.party.create` **e** o nível de host vendido (`duels.party.host.2v2`, `3v3`, `4v4` ou `large`). | [ ] |
+| 11.3 | `/lp verbose on duels.party` enquanto alguém tenta hospedar mostra as checagens esperadas. Depois, `/lp verbose off`. | [ ] |
+| 11.4 | O `lang.yml` de produção foi migrado (backup `lang-<data>.yml` criado) e as mensagens personalizadas antigas continuam lá. | [ ] |
+| 11.5 | Todas as seções 1 a 10 foram marcadas como OK nesta versão do jar. | [ ] |
 
 ---
 
