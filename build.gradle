@@ -5,26 +5,44 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.github.jengelman.gradle.plugins:shadow:2.0.4'
+        classpath 'com.gradleup.shadow:shadow-gradle-plugin:8.3.5'
     }
 }
 
 allprojects {
     group 'me.realized'
-    version '3.5.3-SNAPSHOT'
+    version '3.5.3-favela.1'
 }
 
 subprojects {
     apply plugin: 'java'
     apply plugin: 'java-library'
-    apply plugin: 'com.github.johnrengelman.shadow'
+    apply plugin: 'com.gradleup.shadow'
     apply plugin: 'maven-publish'
 
-    sourceCompatibility = 1.8
-    targetCompatibility = 1.8
+    java {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.release = 21
+        options.encoding = 'UTF-8'
+    }
+
+    // Byte-for-byte reproducible jars
+    tasks.withType(AbstractArchiveTask).configureEach {
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+    }
 
     repositories {
         mavenCentral()
+
+        maven {
+            name 'papermc-repo'
+            url 'https://repo.papermc.io/repository/maven-public/'
+        }
 
         maven {
             name 'spigot-repo'
