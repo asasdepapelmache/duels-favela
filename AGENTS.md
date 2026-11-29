@@ -3,7 +3,7 @@
 Private fork of **Duels** by Realized (https://github.com/Realizedd/Duels), branch `party`,
 base commit `c1335b611e147c26c5b04cb5a14e4cb7431b8137`. Target server: **Paper 1.20.4, Java 21, LuckPerms**.
 
-Goal: sell the right to **host** 2v2 / 3v3 / 4v4 party duels as a premium feature.
+Goal: sell the right to **host** party duels (2v2, 3v3, 4v4, ...) as one premium (`duels.party.host`).
 Invited players always play for free.
 
 ## Permanent rules
@@ -49,9 +49,11 @@ See `docs/phase-0-diagnostics.md` for the full map and the list of match entry p
 - Teams of 1 are a normal 1v1 (free). Hosting is paid only when a team has 2+ players.
 - `party.max-size` stays 10 and uneven teams stay allowed.
 - The upstream `ValidatorManager` registration bug (R6) is intentionally left unfixed.
-- Host = the duel request sender. At match start they must still own their party, and need the host tier
-  for the **largest final team**: 2 → `host.2v2`, 3 → `host.3v3`, 4 → `host.4v4`, 5+ → `host.large`.
-  Higher tiers include lower ones (checked in code, see `party/PartyHostPolicy`).
+- Host = the duel request sender. At match start they must still own their party, and need `duels.party.host`
+  when the largest final team has 2+ players. One premium covers every size (no tiers since `favela.6`).
+- A duel is a party duel only when both players are in a party; otherwise `/duel` and queues are a normal 1v1.
+  The request decides the mode at start (`Settings#isPartyDuel`).
+- Arrows (`AbstractArrow` except tridents) ignore party friendly fire: shooting teammates and yourself is the server meta.
 - Any owner change or member join/leave between request and start denies the match (send a new request).
 - The gate lives in `DuelManager.startMatch` and runs before arena reservation, money, inventory, teleport and countdown.
   `PartyMatchPreStartEvent` (cancelable, duels-api) fires after the built-in gate, still before any side effect.

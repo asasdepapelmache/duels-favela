@@ -44,7 +44,7 @@ public class DamageListener implements Listener {
 
         final ArenaImpl arena = arenaManager.get(damaged);
 
-        if (arena == null || !arenaManager.isInMatch(damager) || arena.isEndGame() || !partyManager.canDamage(damager, damaged)) {
+        if (arena == null || !arenaManager.isInMatch(damager) || arena.isEndGame() || !(EventUtil.isArrow(event) || partyManager.canDamage(damager, damaged))) {
             return;
         }
 

@@ -18,13 +18,8 @@ public class TargetPartyValidator extends BaseTriValidator<Pair<Player, Player>,
     @Override
     public boolean validate(final Pair<Player, Player> pair, final Party party, final Collection<Player> players)  {
         final Party senderParty = partyManager.get(pair.getKey());
-        // Skip for 1v1s
+        // Skip for 1v1s. Callers pass a target party only when both players are in a party (favela fork).
         if (party == null) {
-            if (senderParty != null) {
-                lang.sendMessage(pair.getKey(), "ERROR.party.not-in-party.target", "name", pair.getValue().getName());
-                return false;
-            }
-
             return true;
         }
 

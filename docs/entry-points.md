@@ -20,16 +20,23 @@ A `PartyDuelMatch` is created only in `ArenaImpl.startMatch`, and that method is
 
 1. `startMatch(Player sender, Player target, …)`, party branch: same party objects as the request → both
    still owners → members equal the request snapshot. Otherwise deny.
-2. `startMatch(host, first, second, …)`: match validators → **no betting on party duels** → **host tier**
-   (largest final team) → arena pick → **`PartyMatchPreStartEvent`** → money → arena reservation →
+2. `startMatch(host, first, second, …)`: match validators → **no betting on party duels** → **host permission**
+   (`duels.party.host` when the largest final team has 2+ players) → arena pick → **`PartyMatchPreStartEvent`** → money → arena reservation →
    inventory/teleport → countdown → `MatchStartEvent`.
+
+## Party duel or 1v1
+
+A duel is a party duel only when **both** players are in a party (`favela.6`):
+- `/duel` passes parties to the validators and to `Settings` only when both players have one. Otherwise it is a 1v1.
+- `/duel accept` follows the pending request (`isPartyDuel()`), or both-in-party when there is no request.
+- `DuelManager.startMatch(Player, Player)` follows `settings.isPartyDuel()`. A party request whose party is gone
+  is refused (`party-changed`). It never falls back to a 1v1.
 
 ## Queues
 
 Queue settings never carry parties, so `settings.isPartyDuel()` is false and the party gate does not apply.
-If a matched player is in a party, the party branch refuses the start (`party-changed`), the same as before
-this fork. Before Phase 3 the case where both players were in parties threw an NPE instead. Queues stay 1v1
-and cannot start a party match.
+A matched player who is in a party plays a normal 1v1 (since `favela.6`; before, the start was refused).
+Queues stay 1v1 and cannot start a party match.
 
 ## No betting on party duels
 

@@ -201,7 +201,7 @@ public class PartyManagerImpl implements Loadable, Listener {
         final Player damaged = (Player) event.getEntity();
         final Player damager = EventUtil.getDamager(event);
 
-        if (damager == null || canDamage(damager, damaged)) {
+        if (damager == null || EventUtil.isArrow(event) || canDamage(damager, damaged)) {
             return;
         }
 

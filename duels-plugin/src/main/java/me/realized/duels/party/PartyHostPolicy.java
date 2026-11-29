@@ -12,49 +12,19 @@ import me.realized.duels.Permissions;
  */
 public final class PartyHostPolicy {
 
-    // Ordered from lowest to highest tier. A higher tier allows everything a lower tier allows.
-    private static final String[] TIERS = {Permissions.PARTY_HOST_2V2, Permissions.PARTY_HOST_3V3, Permissions.PARTY_HOST_4V4, Permissions.PARTY_HOST_LARGE};
-
     private PartyHostPolicy() {}
 
     /**
-     * @return the tier index required for these team sizes, or -1 when no host permission is needed (both teams have 1 player).
-     */
-    static int requiredTier(final int firstSize, final int secondSize) {
-        final int largest = Math.max(firstSize, secondSize);
-
-        if (largest <= 1) {
-            return -1;
-        }
-
-        return Math.min(largest, 5) - 2;
-    }
-
-    /**
-     * @return the permission required to host a match with these team sizes, or null when none is needed.
+     * @return the permission required to host a match with these team sizes, or null when none is needed
+     * (both teams have 1 player). One premium permission covers every size.
      */
     public static String requiredPermission(final int firstSize, final int secondSize) {
-        final int tier = requiredTier(firstSize, secondSize);
-        return tier < 0 ? null : TIERS[tier];
+        return Math.max(firstSize, secondSize) <= 1 ? null : Permissions.PARTY_HOST;
     }
 
-    /**
-     * Higher tiers are checked in code too, so it does not depend on plugin.yml children being applied.
-     */
     public static boolean canHost(final Predicate<String> hasPermission, final int firstSize, final int secondSize) {
-        final int tier = requiredTier(firstSize, secondSize);
-
-        if (tier < 0) {
-            return true;
-        }
-
-        for (int i = tier; i < TIERS.length; i++) {
-            if (hasPermission.test(TIERS[i])) {
-                return true;
-            }
-        }
-
-        return false;
+        final String permission = requiredPermission(firstSize, secondSize);
+        return permission == null || hasPermission.test(permission);
     }
 
     /** Outcome of the start-time revalidation of one party duel. */

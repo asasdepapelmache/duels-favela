@@ -28,22 +28,10 @@ class PartyHostPolicyTest {
     @Nested
     class SizePermission {
 
-        @ParameterizedTest(name = "{0}v{1} requires {2}")
-        @CsvSource({
-            "2, 2, duels.party.host.2v2",
-            "2, 1, duels.party.host.2v2",
-            "1, 2, duels.party.host.2v2",
-            "3, 3, duels.party.host.3v3",
-            "3, 2, duels.party.host.3v3",
-            "2, 3, duels.party.host.3v3",
-            "4, 4, duels.party.host.4v4",
-            "4, 1, duels.party.host.4v4",
-            "5, 5, duels.party.host.large",
-            "10, 10, duels.party.host.large",
-            "10, 2, duels.party.host.large",
-        })
-        void requiredPermissionFollowsLargestTeam(final int first, final int second, final String expected) {
-            assertEquals(expected, PartyHostPolicy.requiredPermission(first, second));
+        @ParameterizedTest(name = "{0}v{1} requires duels.party.host")
+        @CsvSource({"2, 2", "2, 1", "1, 2", "3, 3", "3, 2", "4, 4", "4, 1", "5, 5", "10, 10", "10, 2"})
+        void everyPartySizeRequiresTheSinglePremium(final int first, final int second) {
+            assertEquals(Permissions.PARTY_HOST, PartyHostPolicy.requiredPermission(first, second));
         }
 
         @Test
@@ -66,43 +54,19 @@ class PartyHostPolicyTest {
         }
 
         @Test
-        void exactTierAllowsItsSize() {
-            assertTrue(PartyHostPolicy.canHost(perms(Permissions.PARTY_HOST_2V2)::contains, 2, 2));
-            assertTrue(PartyHostPolicy.canHost(perms(Permissions.PARTY_HOST_3V3)::contains, 3, 3));
-            assertTrue(PartyHostPolicy.canHost(perms(Permissions.PARTY_HOST_4V4)::contains, 4, 4));
-            assertTrue(PartyHostPolicy.canHost(perms(Permissions.PARTY_HOST_LARGE)::contains, 7, 7));
-        }
+        void premiumAllowsEverySize() {
+            final Set<String> premium = perms(Permissions.PARTY_HOST);
 
-        @Test
-        void higherTierIncludesLowerSizes() {
-            final Set<String> host4 = perms(Permissions.PARTY_HOST_4V4);
-            assertTrue(PartyHostPolicy.canHost(host4::contains, 2, 2));
-            assertTrue(PartyHostPolicy.canHost(host4::contains, 3, 3));
-            assertTrue(PartyHostPolicy.canHost(host4::contains, 4, 3));
-
-            final Set<String> large = perms(Permissions.PARTY_HOST_LARGE);
-            assertTrue(PartyHostPolicy.canHost(large::contains, 2, 2));
-            assertTrue(PartyHostPolicy.canHost(large::contains, 10, 10));
-        }
-
-        @Test
-        void lowerTierDeniesLargerSizes() {
-            final Set<String> host2 = perms(Permissions.PARTY_HOST_2V2);
-            assertFalse(PartyHostPolicy.canHost(host2::contains, 3, 3));
-            assertFalse(PartyHostPolicy.canHost(host2::contains, 3, 2));
-            assertFalse(PartyHostPolicy.canHost(host2::contains, 2, 3));
-
-            final Set<String> host3 = perms(Permissions.PARTY_HOST_3V3);
-            assertFalse(PartyHostPolicy.canHost(host3::contains, 4, 4));
-
-            final Set<String> host4 = perms(Permissions.PARTY_HOST_4V4);
-            assertFalse(PartyHostPolicy.canHost(host4::contains, 5, 5));
-            assertFalse(PartyHostPolicy.canHost(host4::contains, 5, 1));
+            for (int first = 1; first <= 10; first++) {
+                for (int second = 1; second <= 10; second++) {
+                    assertTrue(PartyHostPolicy.canHost(premium::contains, first, second), first + "v" + second);
+                }
+            }
         }
 
         @Test
         void unrelatedPermissionsDoNotCount() {
-            final Set<String> other = perms(Permissions.PARTY_CREATE, Permissions.PARTY_JOIN, Permissions.PARTY, "duels.party.host.5v5");
+            final Set<String> other = perms(Permissions.PARTY_CREATE, Permissions.PARTY_JOIN, Permissions.PARTY, "duels.party.host.2v2", "duels.party.host.large");
             assertFalse(PartyHostPolicy.canHost(other::contains, 2, 2));
         }
     }
