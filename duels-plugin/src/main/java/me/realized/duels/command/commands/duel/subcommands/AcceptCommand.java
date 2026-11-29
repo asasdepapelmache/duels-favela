@@ -79,7 +79,8 @@ public class AcceptCommand extends BaseCommand {
                 "name", player.getName(), "kit", kit, "arena", arena, "bet_amount", bet, "item_betting", itemBetting);
         }
 
-        if (settings.isItemBetting()) {
+        // Party duels never open the betting GUI; DuelManager refuses a party duel that carries a bet (favela fork).
+        if (settings.isItemBetting() && !request.isPartyDuel()) {
             players.forEach(all -> {
                 settings.setBaseLoc(all);
                 settings.setDuelzone(all, worldGuard != null ? worldGuard.findDuelZone(all) : null);

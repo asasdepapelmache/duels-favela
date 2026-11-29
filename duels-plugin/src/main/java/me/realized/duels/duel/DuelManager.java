@@ -276,6 +276,13 @@ public class DuelManager implements Loadable {
             return false;
         }
 
+        // No betting on party duels (favela fork), whatever path the settings came from.
+        if (settings.isPartyDuel() && (settings.getBet() > 0 || settings.isItemBetting() || items != null)) {
+            lang.sendMessage(players, "DUEL.party-start-failure.option-unavailable");
+            refundItems(players, items);
+            return false;
+        }
+
         // Party host gate (favela fork), on the final teams. Must stay before any side effect.
         if (settings.isPartyDuel() && (host == null || !PartyHostPolicy.canHost(host::hasPermission, first.size(), second.size()))) {
             denyPartyHost(host, players, first.size(), second.size());

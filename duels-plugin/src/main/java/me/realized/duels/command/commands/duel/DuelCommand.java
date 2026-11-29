@@ -90,6 +90,12 @@ public class DuelCommand extends BaseCommand {
         final Settings settings = settingManager.getSafely(player);
         // Reset bet to prevent accidents
         settings.setBet(0);
+
+        // No betting on party duels (favela fork): drop item betting left over from a previous 1v1 request.
+        if (party != null) {
+            settings.setItemBetting(false);
+        }
+
         settings.setTarget(target);
         settings.setSenderParty(party);
         settings.setTargetParty(targetParty);
