@@ -6,7 +6,6 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import me.realized.duels.util.EnumUtil;
 import me.realized.duels.util.StringUtil;
-import me.realized.duels.util.compat.CompatUtil;
 import me.realized.duels.util.compat.Items;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
@@ -86,11 +85,7 @@ public final class ItemBuilder {
 
     public ItemBuilder unbreakable() {
         return editMeta(meta -> {
-            if (CompatUtil.isPre1_12()) {
-                meta.spigot().setUnbreakable(true);
-            } else {
-                meta.setUnbreakable(true);
-            }
+            meta.setUnbreakable(true);
         });
     }
 

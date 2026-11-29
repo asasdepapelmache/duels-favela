@@ -23,6 +23,15 @@ public final class Permissions {
     public static final String PARTY = "duels.party";
     public static final String PARTY_LIST_OTHERS = PARTY + ".list.others";
     public static final String PARTY_TOGGLE = PARTY + ".toggle";
+    // Create a party and invite players (premium).
+    public static final String PARTY_CREATE = PARTY + ".create";
+    // Accept invites and use member subcommands (everyone).
+    public static final String PARTY_JOIN = PARTY + ".join";
+    // Host tiers for party duels, by largest team size. Higher tiers include lower ones.
+    public static final String PARTY_HOST_2V2 = PARTY + ".host.2v2";
+    public static final String PARTY_HOST_3V3 = PARTY + ".host.3v3";
+    public static final String PARTY_HOST_4V4 = PARTY + ".host.4v4";
+    public static final String PARTY_HOST_LARGE = PARTY + ".host.large";
 
     private Permissions() {}
 }

@@ -12,7 +12,7 @@ import me.realized.duels.party.PartyMember;
 public class KickCommand extends BaseCommand {
     
     public KickCommand(final DuelsPlugin plugin) {
-        super(plugin, "kick", "kick [player]", "Kicks a player from your party.", Permissions.PARTY, 2, true, "remove");
+        super(plugin, "kick", "kick [player]", "Kicks a player from your party.", Permissions.PARTY_JOIN, 2, true, "remove");
     }
 
     @Override

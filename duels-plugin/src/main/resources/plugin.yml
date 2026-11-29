@@ -41,6 +41,9 @@ permissions:
       duels.spectate.anonymously: true
       duels.use.*: true
       duels.queue: true
+      duels.party: true
+      duels.party.list.others: true
+      duels.party.host.large: true
   duels.default:
     children:
       duels.duel: true
@@ -49,3 +52,36 @@ permissions:
       duels.top: true
   duels.duel:
     default: true
+  # --- Party (favela fork) ---
+  # Legacy umbrella permission: create + join + toggle.
+  duels.party:
+    default: op
+    children:
+      duels.party.create: true
+      duels.party.join: true
+      duels.party.toggle: true
+  # Premium: create a party and invite players.
+  duels.party.create:
+    default: op
+  # Accept party invites and use member subcommands (leave, list, kick, transfer, disband, friendlyfire).
+  duels.party.join:
+    default: true
+  duels.party.toggle:
+    default: true
+  duels.party.list.others:
+    default: op
+  # Premium host tiers, by the largest team at match start. Each tier includes the lower ones.
+  duels.party.host.large:
+    default: op
+    children:
+      duels.party.host.4v4: true
+  duels.party.host.4v4:
+    default: op
+    children:
+      duels.party.host.3v3: true
+  duels.party.host.3v3:
+    default: op
+    children:
+      duels.party.host.2v2: true
+  duels.party.host.2v2:
+    default: op

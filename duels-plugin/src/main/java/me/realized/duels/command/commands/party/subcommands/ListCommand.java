@@ -15,7 +15,7 @@ import org.bukkit.entity.Player;
 public class ListCommand extends BaseCommand {
     
     public ListCommand(final DuelsPlugin plugin) {
-        super(plugin, "list", null, null, Permissions.PARTY, 1, true, "ls");
+        super(plugin, "list", null, null, Permissions.PARTY_JOIN, 1, true, "ls");
     }
 
     @Override
