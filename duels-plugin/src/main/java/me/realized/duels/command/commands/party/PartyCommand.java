@@ -22,7 +22,7 @@ import org.bukkit.entity.Player;
 public class PartyCommand extends BaseCommand {
     
     public PartyCommand(final DuelsPlugin plugin) {
-        super(plugin, "party", Permissions.PARTY, true);
+        super(plugin, "party", Permissions.PARTY_JOIN, true);
         child(
             new ToggleCommand(plugin),
             new AcceptCommand(plugin),
@@ -46,6 +46,11 @@ public class PartyCommand extends BaseCommand {
 
         if (isChild(args[0])) {
             return false;
+        }
+
+        if (!player.hasPermission(Permissions.PARTY_CREATE)) {
+            lang.sendMessage(sender, "ERROR.no-permission", "permission", Permissions.PARTY_CREATE);
+            return true;
         }
 
         final Player target = Bukkit.getPlayerExact(args[0]);

@@ -10,7 +10,7 @@ import org.bukkit.entity.Player;
 public class FriendlyfireCommand extends BaseCommand {
 
     public FriendlyfireCommand(final DuelsPlugin plugin) {
-        super(plugin, "friendlyfire", null, null, Permissions.PARTY, 1, true, "ff");
+        super(plugin, "friendlyfire", null, null, Permissions.PARTY_JOIN, 1, true, "ff");
     }
 
     @Override

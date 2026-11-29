@@ -11,7 +11,7 @@ import me.realized.duels.party.Party;
 public class DisbandCommand extends BaseCommand {
 
     public DisbandCommand(final DuelsPlugin plugin) {
-        super(plugin, "disband", null, null, Permissions.PARTY, 1, true);
+        super(plugin, "disband", null, null, Permissions.PARTY_JOIN, 1, true);
     }
 
     @Override
