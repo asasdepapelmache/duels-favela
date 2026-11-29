@@ -26,6 +26,7 @@ public class RequestImpl implements Request {
         this.sender = sender.getUniqueId();
         this.target = target.getUniqueId();
         this.settings = settings.lightCopy();
+        this.settings.snapshotTeams();
     }
 
     @Nullable

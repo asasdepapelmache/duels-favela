@@ -31,6 +31,7 @@ import me.realized.duels.validator.validators.request.self.SelfCheckSpectateVali
 import me.realized.duels.validator.validators.request.self.SelfCombatTagValidator;
 import me.realized.duels.validator.validators.request.self.SelfDuelZoneValidator;
 import me.realized.duels.validator.validators.request.self.SelfEmptyInventoryValidator;
+import me.realized.duels.validator.validators.request.self.SelfPartyValidator;
 import me.realized.duels.validator.validators.request.self.SelfPreventCreativeValidator;
 import me.realized.duels.validator.validators.request.target.TargetCanRequestValidator;
 import me.realized.duels.validator.validators.request.target.TargetCheckMatchValidator;
@@ -76,6 +77,7 @@ public class ValidatorManager implements Loadable {
         selfValidators.put(SelfDuelZoneValidator.class, new SelfEmptyInventoryValidator(plugin));
         selfValidators.put(SelfCheckMatchValidator.class, new SelfPreventCreativeValidator(plugin));
         selfValidators.put(SelfCheckSpectateValidator.class, new SelfEmptyInventoryValidator(plugin));
+        selfValidators.put(SelfPartyValidator.class, new SelfPartyValidator(plugin));
         
         targetValidators.put(TargetCheckSelfValidator.class, new TargetCheckSelfValidator(plugin));
         targetValidators.put(TargetCanRequestValidator.class, new TargetCanRequestValidator(plugin));
@@ -92,7 +94,9 @@ public class ValidatorManager implements Loadable {
             self(SelfCombatTagValidator.class),
             self(SelfDuelZoneValidator.class),
             self(SelfCheckMatchValidator.class),
-            self(SelfCheckSpectateValidator.class)
+            self(SelfCheckSpectateValidator.class),
+            // Party owner + all members online. Skipped for 1v1 (party == null). Also used on accept.
+            self(SelfPartyValidator.class)
         );
         duelTargetValidators = ValidatorUtil.buildList(
             target(TargetCheckSelfValidator.class),
