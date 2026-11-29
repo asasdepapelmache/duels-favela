@@ -28,7 +28,9 @@ Invited players always play for free.
 ## Build
 
 - Modules: `duels-api`, `duels-plugin`, `duels-worldguard`, `duels-worldguard-v6`, `duels-worldguard-v7`.
-- `./gradlew clean build` → shaded jar in `out/`.
+- `./gradlew clean build` → shaded jar in `out/` (reproducible: no file timestamps, fixed order).
+- Gradle 8.10.2 (wrapper, SHA-256 pinned), `com.gradleup.shadow` 8.3.5, Lombok 1.18.34,
+  compiled against `io.papermc.paper:paper-api:1.20.4-R0.1-SNAPSHOT` with `--release 21`.
 - Java 21 lives at `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot` (not on PATH; set `JAVA_HOME`).
 
 ## Key code locations (duels-plugin, package `me.realized.duels`)
